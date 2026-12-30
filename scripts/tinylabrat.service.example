@@ -1,0 +1,27 @@
+# Example only. Before installing, review and substitute USERNAME in all three paths.
+# Run under a dedicated non-root host account with a separate approved profile.
+[Unit]
+Description=tinyLabRat private Slack pilot
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=USERNAME
+WorkingDirectory=/home/USERNAME/tinyLabRat
+ExecStart=/home/USERNAME/tinyLabRat/.venv/bin/python -m tinylabrat.local run --data-dir /home/USERNAME/.local/share/tinylabrat-pilot
+Restart=on-failure
+RestartSec=15
+KillSignal=SIGINT
+TimeoutStopSec=45
+UMask=0077
+# Provision the independently protected credential before enabling unattended boot.
+LoadCredentialEncrypted=tinylabrat-unlock:/etc/credstore.encrypted/tinylabrat-unlock
+PrivateTmp=true
+ProtectSystem=full
+LimitCORE=0
+NoNewPrivileges=true
+Environment=PYTHONUNBUFFERED=1
+
+[Install]
+WantedBy=multi-user.target
